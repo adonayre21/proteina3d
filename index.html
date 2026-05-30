@@ -55,6 +55,21 @@ header{padding:1.1rem 1.25rem .9rem;border-bottom:1px solid rgba(255,255,255,.07
 .dl-btn:hover{opacity:.92}
 .dl-btn:active{transform:scale(.98)}
 
+/* GPT BUTTON */
+.gpt-wrap{padding:.5rem 1.25rem .5rem;display:none}
+.gpt-btn{
+  width:100%;padding:14px;background:transparent;
+  border:1.5px solid rgba(255,255,255,.15);
+  border-radius:var(--r);font-family:'DM Sans',sans-serif;
+  font-size:14px;font-weight:500;color:rgba(255,255,255,.75);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  gap:10px;transition:all .25s;letter-spacing:.01em;
+}
+.gpt-btn:hover{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.05);color:#fff}
+.gpt-btn:active{transform:scale(.98)}
+.gpt-icon{width:20px;height:20px;border-radius:50%;background:#10a37f;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;font-family:'Space Mono',monospace}
+.gpt-badge{font-size:10px;padding:2px 7px;border-radius:10px;background:rgba(16,163,127,.2);color:#10a37f;border:1px solid rgba(16,163,127,.3);margin-left:auto;white-space:nowrap}
+
 /* DIVIDER */
 .sec-div{margin:1.2rem 1.25rem 1rem;display:flex;align-items:center;gap:10px}
 .sec-div::before,.sec-div::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.07)}
@@ -168,6 +183,14 @@ canvas{display:block}
 
 <div class="dl-wrap" id="dl-wrap">
   <button class="dl-btn" onclick="downloadProtein()">↓ &nbsp;Descargar mi proteína</button>
+</div>
+
+<div class="gpt-wrap" id="gpt-wrap">
+  <button class="gpt-btn" onclick="openGPT()">
+    <div class="gpt-icon">AI</div>
+    <span id="gpt-btn-text">¿Tienes dudas? Pregúntale a BioProteinAI</span>
+    <span class="gpt-badge">ChatGPT</span>
+  </button>
 </div>
 
 <!-- ══ BIOCONJUGACIÓN ══════════════════════════════════════ -->
@@ -308,12 +331,29 @@ function initViewer1(){
   loop();
 }
 
+let currentProteinIdx=0;
+const GPT_URL="https://chatgpt.com/g/g-69f41cfc829c8191bdaaa3df0125535b-bioproteinai";
+const GPT_PROMPTS=[
+  "Soy un visitante del Seminario de Biotecnología Industrial Perú 2026. Acabo de explorar la Quimosina de alpaca en 3D. ¿Puedes explicarme en términos simples qué es esta proteína, por qué es importante para Perú y cómo se produce de forma recombinante?",
+  "Soy un visitante del Seminario de Biotecnología Industrial Perú 2026. Acabo de explorar el Colágeno sintético en 3D. ¿Puedes explicarme qué es la triple hélice del colágeno, cómo se usa como biomaterial para andamios y qué es la bioconjugación SpyTag/SpyCatcher?",
+  "Soy un visitante del Seminario de Biotecnología Industrial Perú 2026. Acabo de explorar la Endolisina bacteriana en 3D. ¿Puedes explicarme qué son las endolisinas, cómo funcionan para destruir bacterias resistentes a antibióticos y qué es el bacteriófago M13?",
+  "Soy un visitante del Seminario de Biotecnología Industrial Perú 2026. Acabo de explorar la Elastina recombinante en 3D. ¿Puedes explicarme qué es la elastina ELP, qué la hace especial como biomaterial y cómo se produce de forma recombinante en E. coli?"
+];
+
+function openGPT(){
+  const prompt=encodeURIComponent(GPT_PROMPTS[currentProteinIdx]);
+  window.open(GPT_URL+"?q="+prompt,"_blank");
+}
+
 function selectProtein(idx){
+  currentProteinIdx=idx;
   document.querySelectorAll(".p-card").forEach((c,i)=>c.classList.toggle("active",i===idx));
   const p=PROTEINS[idx];
   document.getElementById("viewer-wrap").style.display="block";
   document.getElementById("legend").style.display="flex";
   document.getElementById("dl-wrap").style.display="block";
+  document.getElementById("gpt-wrap").style.display="block";
+  document.getElementById("gpt-btn-text").textContent="Pregúntale a BioProteinAI sobre "+p.name;
   document.getElementById("vlname").textContent=p.name;
   document.getElementById("vlsub").textContent=p.sub;
   if(!R1)initViewer1();
@@ -381,18 +421,20 @@ function buildFusionMesh(hC,hE){
     /* LINKER — SpyTag/SpyCatcher gold bond */
     y+=.45;
     /* vertical connector above */
-    g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.5,8),new THREE.MeshPhongMaterial({color:0xF5A623,shininess:60})),{position:new THREE.Vector3(0,y-.3,0)}));
+    const cyl1=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.5,8),new THREE.MeshPhongMaterial({color:0xF5A623,shininess:60}));
+    cyl1.position.set(0,y-.3,0);g.add(cyl1);
     /* central bead */
     const bead=new THREE.Mesh(new THREE.SphereGeometry(.55,32,32),new THREE.MeshPhongMaterial({color:0xF5A623,shininess:160,emissive:0x3a2500,emissiveIntensity:.5}));
     bead.position.set(0,y,0);g.add(bead);
     /* orbit ring */
     const ring=new THREE.Mesh(new THREE.TorusGeometry(.9,.07,12,64),new THREE.MeshPhongMaterial({color:0xF5A623,shininess:80,transparent:true,opacity:.65}));
     ring.position.set(0,y,0);ring.rotation.x=Math.PI/2;g.add(ring);
-    /* label sphere label text replaced by second smaller ring at angle */
+    /* second decorative ring at angle */
     const ring2=new THREE.Mesh(new THREE.TorusGeometry(.7,.05,8,48),new THREE.MeshPhongMaterial({color:0xFFCC55,shininess:60,transparent:true,opacity:.4}));
     ring2.position.set(0,y,0);ring2.rotation.set(.8,0,.4);g.add(ring2);
     /* vertical connector below */
-    g.add(Object.assign(new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.5,8),new THREE.MeshPhongMaterial({color:0xF5A623,shininess:60})),{position:new THREE.Vector3(0,y+.3,0)}));
+    const cyl2=new THREE.Mesh(new THREE.CylinderGeometry(.07,.07,.5,8),new THREE.MeshPhongMaterial({color:0xF5A623,shininess:60}));
+    cyl2.position.set(0,y+.3,0);g.add(cyl2);
     y+=1.1;
   }
 
