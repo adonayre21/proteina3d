@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<title>Proteínas 3D · Biotecnología Perú</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+:root{
+  --teal:#1D9E75;--teal-lt:#9FE1CB;--teal-dk:#0B4D38;
+  --gold:#F5A623;--navy:#0B1929;--navy2:#0E2235;
+  --coil:#8B9DC3;--helix:#5DCAA5;--beta:#F5A623;
+  --r:14px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--navy);font-family:'DM Sans',sans-serif;color:#fff;overflow-x:hidden}
+
+/* ── HEADER ─────────────────────────────────────────────────── */
+header{
+  padding:1.1rem 1.25rem .9rem;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:space-between;
+}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-dot{width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.logo-text{font-family:'Space Mono',monospace;font-size:13px;font-weight:700;
+  letter-spacing:.04em;color:var(--teal-lt)}
+.badge{font-size:10px;font-weight:600;padding:4px 10px;
+  background:rgba(29,158,117,.18);border:1px solid rgba(29,158,117,.4);
+  border-radius:20px;color:var(--teal-lt);letter-spacing:.06em;text-transform:uppercase}
+
+/* ── HERO TEXT ───────────────────────────────────────────────── */
+.hero{padding:1.4rem 1.25rem .6rem}
+.hero h1{font-size:22px;font-weight:600;line-height:1.25;margin-bottom:.35rem}
+.hero h1 span{color:var(--teal)}
+.hero p{font-size:13px;color:rgba(255,255,255,.5);font-weight:300;line-height:1.55}
+
+/* ── PROTEIN GRID ────────────────────────────────────────────── */
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 1.25rem 1rem}
+.p-card{
+  background:var(--navy2);border:1.5px solid rgba(255,255,255,.08);
+  border-radius:var(--r);padding:1rem .9rem;cursor:pointer;
+  transition:border-color .25s,background .25s,transform .15s;
+  position:relative;overflow:hidden;
+}
+.p-card::before{
+  content:'';position:absolute;inset:0;opacity:0;
+  background:radial-gradient(circle at 50% 0%,rgba(29,158,117,.18),transparent 70%);
+  transition:opacity .3s;
+}
+.p-card:hover::before,.p-card.active::before{opacity:1}
+.p-card.active{border-color:var(--teal);background:rgba(29,158,117,.1)}
+.p-card:active{transform:scale(.97)}
+.card-icon{font-size:20px;margin-bottom:.5rem;display:block}
+.card-name{font-size:13px;font-weight:600;line-height:1.3;color:#fff}
+.card-sub{font-size:10px;color:rgba(255,255,255,.4);margin-top:3px;line-height:1.4}
+.card-check{
+  position:absolute;top:8px;right:8px;
+  width:18px;height:18px;border-radius:50%;
+  background:var(--teal);display:none;
+  align-items:center;justify-content:center;font-size:10px;
+}
+.p-card.active .card-check{display:flex}
+
+/* ── VIEWER ──────────────────────────────────────────────────── */
+.viewer-wrap{
+  margin:0 1.25rem;border-radius:var(--r);
+  overflow:hidden;position:relative;
+  background:#060f1a;
+  border:1px solid rgba(255,255,255,.07);
+  display:none;
+}
+#c3d{display:block;width:100%;touch-action:none}
+.v-label{
+  position:absolute;top:12px;left:14px;pointer-events:none;
+}
+.v-label-name{
+  font-family:'Space Mono',monospace;font-size:12px;font-weight:700;
+  color:var(--teal-lt);letter-spacing:.03em;
+}
+.v-label-sub{font-size:10px;color:rgba(157,225,203,.55);margin-top:2px}
+.v-hint{
+  position:absolute;bottom:10px;left:0;right:0;text-align:center;
+  font-size:10px;color:rgba(255,255,255,.25);pointer-events:none;
+  letter-spacing:.04em;
+}
+
+/* ── LEGEND ──────────────────────────────────────────────────── */
+.legend{
+  display:none;gap:14px;justify-content:center;
+  padding:.6rem 1.25rem .4rem;flex-wrap:wrap;
+}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:rgba(255,255,255,.45)}
+.leg-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+
+/* ── DOWNLOAD ────────────────────────────────────────────────── */
+.dl-wrap{padding:.9rem 1.25rem 1.5rem;display:none}
+.dl-btn{
+  width:100%;padding:14px;
+  background:linear-gradient(135deg,var(--teal),#0d7a5a);
+  border:none;border-radius:var(--r);
+  font-family:'DM Sans',sans-serif;font-size:15px;font-weight:600;
+  color:#fff;cursor:pointer;letter-spacing:.02em;
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  transition:opacity .2s,transform .15s;box-shadow:0 4px 20px rgba(29,158,117,.35);
+}
+.dl-btn:hover{opacity:.92}
+.dl-btn:active{transform:scale(.98)}
+.dl-icon{font-size:18px}
+
+/* ── FOOTER ──────────────────────────────────────────────────── */
+footer{
+  text-align:center;padding:.5rem 1rem 1.5rem;
+  font-size:10px;color:rgba(255,255,255,.2);letter-spacing:.05em;
+  border-top:1px solid rgba(255,255,255,.05);
+  margin-top:.5rem;
+}
+
+canvas{display:block}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <div class="logo-dot"></div>
+    <span class="logo-text">BIOTECH · PERÚ</span>
+  </div>
+  <span class="badge">Seminario 2026</span>
+</header>
+
+<div class="hero">
+  <h1>Explora tu<br><span>proteína en 3D</span></h1>
+  <p>Selecciona una proteína investigada en el Perú, rótala con el dedo y descárgala en tu celular.</p>
+</div>
+
+<div class="grid">
+  <div class="p-card" onclick="selectProtein(0)">
+    <span class="card-icon">🦙</span>
+    <div class="card-name">Quimosina de alpaca</div>
+    <div class="card-sub">Premio PROCIENCIA · UNMSM</div>
+    <div class="card-check">✓</div>
+  </div>
+  <div class="p-card" onclick="selectProtein(1)">
+    <span class="card-icon">🧵</span>
+    <div class="card-name">Colágeno sintético</div>
+    <div class="card-sub">Triple hélice · Andamios</div>
+    <div class="card-check">✓</div>
+  </div>
+  <div class="p-card" onclick="selectProtein(2)">
+    <span class="card-icon">🦠</span>
+    <div class="card-name">Endolisina bacteriana</div>
+    <div class="card-sub">Fago M13 · Anti-MDR</div>
+    <div class="card-check">✓</div>
+  </div>
+  <div class="p-card" onclick="selectProtein(3)">
+    <span class="card-icon">⚡</span>
+    <div class="card-name">Elastina recombinante</div>
+    <div class="card-sub">Biomaterial ELP · UTEC</div>
+    <div class="card-check">✓</div>
+  </div>
+</div>
+
+<div class="viewer-wrap" id="viewer-wrap">
+  <canvas id="c3d"></canvas>
+  <div class="v-label">
+    <div class="v-label-name" id="vlname"></div>
+    <div class="v-label-sub" id="vlsub"></div>
+  </div>
+  <div class="v-hint">● arrastra para rotar</div>
+</div>
+
+<div class="legend" id="legend">
+  <div class="leg"><div class="leg-dot" style="background:#5DCAA5"></div>Hélice alfa</div>
+  <div class="leg"><div class="leg-dot" style="background:#F5A623;border-radius:2px"></div>Lámina beta</div>
+  <div class="leg"><div class="leg-dot" style="background:#8B9DC3"></div>Bucle / coil</div>
+</div>
+
+<div class="dl-wrap" id="dl-wrap">
+  <button class="dl-btn" onclick="downloadImage()">
+    <span class="dl-icon">↓</span> Descargar mi proteína
+  </button>
+</div>
+
+<footer>UTEC · UNMSM · PROCIENCIA · Biotecnología Industrial</footer>
+
+<canvas id="dl-canvas" style="display:none"></canvas>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const PROTEINS=[
+  {
+    name:"Quimosina de alpaca",sub:"Enzima que coagula la leche · Premio PROCIENCIA",
+    c1:0x5DCAA5,c2:0xF5A623,c3:0x8B9DC3,
+    segs:[
+      {t:"coil",turns:6,r:1.3,rise:.22},{t:"helix",turns:4,r:.7,rise:.38},
+      {t:"coil",turns:4,r:1.1,rise:.20},{t:"beta",n:5,w:.55,sp:.45},
+      {t:"coil",turns:4,r:1.0,rise:.22},{t:"helix",turns:5,r:.7,rise:.38},
+      {t:"coil",turns:3,r:.9,rise:.22},{t:"beta",n:4,w:.55,sp:.45},
+      {t:"helix",turns:3,r:.7,rise:.38},{t:"coil",turns:4,r:1.1,rise:.20},
+    ]
+  },
+  {
+    name:"Colágeno sintético",sub:"Triple hélice estructural · Biomaterial para andamios",
+    c1:0x7B8FD4,c2:0xE8855A,c3:0x9DC3A0,
+    segs:[{t:"triple",turns:18,r:.6,rise:.28}]
+  },
+  {
+    name:"Endolisina bacteriana",sub:"Destruye bacterias resistentes · Bacteriófago M13",
+    c1:0xD47B8F,c2:0x7BD4C4,c3:0xD4C47B,
+    segs:[
+      {t:"helix",turns:3,r:.7,rise:.38},{t:"coil",turns:4,r:1.3,rise:.22},
+      {t:"beta",n:4,w:.55,sp:.45},{t:"coil",turns:3,r:1.0,rise:.25},
+      {t:"helix",turns:5,r:.7,rise:.38},{t:"beta",n:3,w:.55,sp:.45},
+      {t:"coil",turns:5,r:1.2,rise:.22},{t:"helix",turns:4,r:.7,rise:.38},
+    ]
+  },
+  {
+    name:"Elastina recombinante",sub:"Red elástica flexible · Biomaterial ELP · UTEC",
+    c1:0xB89E5C,c2:0x5CA8B8,c3:0xB85C8C,
+    segs:[
+      {t:"coil",turns:6,r:1.5,rise:.18},{t:"beta",n:3,w:.55,sp:.45},
+      {t:"coil",turns:7,r:1.3,rise:.20},{t:"beta",n:4,w:.55,sp:.45},
+      {t:"coil",turns:5,r:1.6,rise:.18},{t:"beta",n:3,w:.55,sp:.45},
+      {t:"coil",turns:6,r:1.4,rise:.20},
+    ]
+  }
+];
+
+let renderer,scene,camera,mesh,currentP=null;
+let drag=false,px=0,py=0,rotX=.3,rotY=.5;
+
+function initThree(){
+  const wrap=document.getElementById("viewer-wrap");
+  const canvas=document.getElementById("c3d");
+  const W=wrap.clientWidth||370;
+  const H=Math.round(W*.72);
+  canvas.width=W*devicePixelRatio;
+  canvas.height=H*devicePixelRatio;
+  canvas.style.width=W+"px";
+  canvas.style.height=H+"px";
+
+  renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false,preserveDrawingBuffer:true});
+  renderer.setPixelRatio(devicePixelRatio);
+  renderer.setSize(W,H);
+  renderer.setClearColor(0x060f1a,1);
+
+  scene=new THREE.Scene();
+  camera=new THREE.PerspectiveCamera(45,W/H,.1,100);
+  camera.position.set(0,0,13);
+
+  scene.add(new THREE.AmbientLight(0xffffff,.5));
+  const d1=new THREE.DirectionalLight(0xffffff,.9);d1.position.set(5,8,6);scene.add(d1);
+  const d2=new THREE.DirectionalLight(0x88ccff,.4);d2.position.set(-5,-3,-4);scene.add(d2);
+
+  canvas.addEventListener("mousedown",e=>{drag=true;px=e.clientX;py=e.clientY});
+  window.addEventListener("mousemove",e=>{if(!drag)return;rotY+=(e.clientX-px)*.012;rotX+=(e.clientY-py)*.012;px=e.clientX;py=e.clientY});
+  window.addEventListener("mouseup",()=>drag=false);
+  canvas.addEventListener("touchstart",e=>{e.preventDefault();drag=true;px=e.touches[0].clientX;py=e.touches[0].clientY},{passive:false});
+  window.addEventListener("touchmove",e=>{if(!drag)return;e.preventDefault();rotY+=(e.touches[0].clientX-px)*.012;rotX+=(e.touches[0].clientY-py)*.012;px=e.touches[0].clientX;py=e.touches[0].clientY},{passive:false});
+  window.addEventListener("touchend",()=>drag=false);
+
+  animate();
+}
+
+function buildMesh(p){
+  const g=new THREE.Group();
+  const c1=new THREE.Color(p.c1),c2=new THREE.Color(p.c2),c3=new THREE.Color(p.c3);
+  let y=0;
+  p.segs.forEach(s=>{
+    if(s.t==="helix"){
+      const pts=[],n=Math.round(s.turns*20);
+      for(let i=0;i<n;i++){const a=i/n*s.turns*Math.PI*2;pts.push(new THREE.Vector3(Math.cos(a)*s.r,y+i*(s.turns*s.rise/n),Math.sin(a)*s.r));}
+      const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n*2,.18,8,false);
+      g.add(new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:c1,shininess:80})));
+      y+=s.turns*s.rise;
+    } else if(s.t==="beta"){
+      for(let i=0;i<s.n;i++){
+        const x=(i-(s.n-1)/2)*s.sp*2.2,dir=i%2===0?1:-1;
+        const pts=[new THREE.Vector3(x-.4*dir,y,0),new THREE.Vector3(x+.4*dir,y+.5,0),new THREE.Vector3(x-.4*dir,y+1.0,0),new THREE.Vector3(x+.4*dir,y+1.5,0)];
+        const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),12,.13,6,false);
+        g.add(new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:c2,shininess:60})));
+        const cone=new THREE.Mesh(new THREE.ConeGeometry(.25,.45,6),new THREE.MeshPhongMaterial({color:c2,shininess:60}));
+        cone.position.set(x+(dir*.4),y+1.72,0);cone.rotation.z=dir>0?0:Math.PI;
+        g.add(cone);
+      }
+      y+=2.2;
+    } else if(s.t==="coil"){
+      const pts=[],n=Math.round(s.turns*16);
+      for(let i=0;i<n;i++){const a=i/n*s.turns*Math.PI*2;const rx=s.r*(.7+.3*Math.sin(a*.7)),rz=s.r*(.7+.3*Math.cos(a*.5));pts.push(new THREE.Vector3(Math.cos(a)*rx,y+i*(s.turns*s.rise/n),Math.sin(a)*rz));}
+      const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n*2,.09,6,false);
+      g.add(new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:c3,shininess:40})));
+      y+=s.turns*s.rise;
+    } else if(s.t==="triple"){
+      for(let st=0;st<3;st++){
+        const pts=[],n=Math.round(s.turns*20),ph=st*(Math.PI*2/3);
+        for(let i=0;i<n;i++){const a=i/n*s.turns*Math.PI*2+ph;pts.push(new THREE.Vector3(Math.cos(a)*s.r,y+i*(s.turns*s.rise/n),Math.sin(a)*s.r));}
+        const geo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),n*2,.13,8,false);
+        g.add(new THREE.Mesh(geo,new THREE.MeshPhongMaterial({color:[c1,c2,c3][st],shininess:90})));
+      }
+      y+=s.turns*s.rise;
+    }
+  });
+  const box=new THREE.Box3().setFromObject(g);
+  g.position.sub(box.getCenter(new THREE.Vector3()));
+  const sz=box.getSize(new THREE.Vector3());
+  g.scale.setScalar(7/Math.max(sz.x,sz.y,sz.z));
+  return g;
+}
+
+function selectProtein(idx){
+  document.querySelectorAll(".p-card").forEach((c,i)=>c.classList.toggle("active",i===idx));
+  currentP=PROTEINS[idx];
+  document.getElementById("viewer-wrap").style.display="block";
+  document.getElementById("legend").style.display="flex";
+  document.getElementById("dl-wrap").style.display="block";
+  document.getElementById("vlname").textContent=currentP.name;
+  document.getElementById("vlsub").textContent=currentP.sub;
+  if(!renderer)initThree();
+  if(mesh){scene.remove(mesh);mesh=null;}
+  mesh=buildMesh(currentP);
+  rotX=.3;rotY=.5;
+  scene.add(mesh);
+  document.getElementById("viewer-wrap").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+
+function animate(){
+  requestAnimationFrame(animate);
+  if(mesh){if(!drag)rotY+=.004;mesh.rotation.x=rotX;mesh.rotation.y=rotY;}
+  if(renderer)renderer.render(scene,camera);
+}
+
+function downloadImage(){
+  if(!renderer||!currentP)return;
+  renderer.render(scene,camera);
+  const src=document.getElementById("c3d");
+  const out=document.createElement("canvas");
+  const W=src.width,PH=src.height,BAR=100;
+  out.width=W;out.height=PH+BAR;
+  const ctx=out.getContext("2d");
+
+  ctx.fillStyle="#060f1a";ctx.fillRect(0,0,W,PH+BAR);
+  ctx.drawImage(src,0,0,W,PH);
+
+  ctx.fillStyle="#1D9E75";ctx.fillRect(0,PH,W,3);
+
+  const dpr=devicePixelRatio||1;
+
+  ctx.fillStyle="#9FE1CB";
+  ctx.font=`bold ${Math.round(16*dpr)}px 'DM Sans',sans-serif`;
+  ctx.textAlign="center";
+  ctx.fillText(currentP.name,W/2,PH+Math.round(32*dpr));
+
+  ctx.fillStyle="rgba(157,225,203,.6)";
+  ctx.font=`${Math.round(11*dpr)}px 'DM Sans',sans-serif`;
+  ctx.fillText(currentP.sub,W/2,PH+Math.round(52*dpr));
+
+  ctx.fillStyle="rgba(255,255,255,.2)";
+  ctx.font=`${Math.round(10*dpr)}px 'DM Sans',sans-serif`;
+  ctx.fillText("Biotecnología Industrial · Perú · Seminario 2026",W/2,PH+Math.round(78*dpr));
+
+  const link=document.createElement("a");
+  link.download=currentP.name.replace(/\s+/g,"_")+".png";
+  link.href=out.toDataURL("image/png");link.click();
+}
+</script>
+</body>
+</html>
